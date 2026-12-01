@@ -182,6 +182,7 @@ export const apps = [
   {
     name: "EMCALI",
     short: "EMCALI",
+    context: "Zelity",
     description:
       "Official digital platform for EMCALI, Cali's public energy, water, and telecom utility, serving account management and bill payment for the city.",
     image: "emcali",
