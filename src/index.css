@@ -65,6 +65,54 @@
   }
 }
 
+.spotlight {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight::before,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.spotlight::before {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    420px circle at var(--spot-x) var(--spot-y),
+    hsl(var(--primary) / 0.1),
+    transparent 45%
+  );
+}
+
+/* Border-only glow: the gradient is masked down to a 1px ring. */
+.spotlight::after {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--spot-x) var(--spot-y),
+    hsl(var(--primary) / 0.7),
+    transparent 45%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.spotlight:hover::before,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
 @keyframes nav-highlight {
   0% {
     box-shadow: 0 0 0 0 hsl(var(--primary) / 0.7);
