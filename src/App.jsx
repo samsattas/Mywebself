@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Mail,
@@ -53,6 +53,27 @@ import teachlyImg from "./assets/apps/teachly.png";
 import digisigncolImg from "./assets/apps/digisigncol.png";
 import noctaImg from "./assets/apps/nocta.png";
 import emcaliImg from "./assets/apps/emcali.png";
+
+const HoloNavigator = lazy(() => import("@/components/HoloNavigator"));
+
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(
+    () => window.matchMedia(query).matches,
+  );
+  useEffect(() => {
+    const mql = window.matchMedia(query);
+    const onChange = (e) => setMatches(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
+}
 
 const projectImages = {
   "sql-visualizer": sqlVisualizerImg,
@@ -136,10 +157,73 @@ const contacts = [
   },
 ];
 
+const NAV_TREE = {
+  id: "root",
+  label: "Samuel",
+  children: [
+    {
+      id: "about",
+      label: "About",
+      children: [
+        { id: "about-profile", label: "Profile", target: "about" },
+        { id: "about-skills", label: "Skills", target: "skills" },
+      ],
+    },
+    {
+      id: "experience",
+      label: "Experience",
+      children: experiences.map((e) => ({
+        id: `exp-${slug(e.company)}`,
+        label: e.company,
+        sub: e.position,
+        target: `exp-${slug(e.company)}`,
+      })),
+    },
+    {
+      id: "projects",
+      label: "Projects",
+      children: projects.map((p) => ({
+        id: `project-${p.image}`,
+        label: p.name,
+        target: `project-${p.image}`,
+      })),
+    },
+    {
+      id: "apps",
+      label: "Products",
+      children: apps.map((a) => ({
+        id: `app-${a.image}`,
+        label: a.name.split(" — ")[0],
+        sub: a.context,
+        target: `app-${a.image}`,
+      })),
+    },
+    {
+      id: "education",
+      label: "Education",
+      children: education.map((e, i) => ({
+        id: `edu-${i}`,
+        label: e.institution.split(" — ")[0],
+        target: `edu-${i}`,
+      })),
+    },
+    {
+      id: "contact",
+      label: "Contact",
+      children: contacts.map((c) => ({
+        id: `contact-${slug(c.label)}`,
+        label: c.label,
+        target: `contact-${slug(c.label)}`,
+      })),
+    },
+  ],
+};
+
 /* ═══════════════════════════════════════ */
 
 export default function App() {
   const [copied, setCopied] = useState(null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const educationWithCerts = education.map((edu) =>
     edu.title.includes("React - The Complete Guide")
@@ -159,6 +243,25 @@ export default function App() {
     if (el) {
       window.scrollTo({ top: el.offsetTop - 64, behavior: "smooth" });
     }
+  };
+
+  const goTo = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    // Layout offsets ignore the in-view entrance transforms, unlike getBoundingClientRect.
+    let top = -88;
+    for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
+    window.scrollTo({ top, behavior: "smooth" });
+    setTimeout(() => {
+      el.classList.remove("nav-highlight");
+      void el.offsetWidth; // restart the animation if it's already applied
+      el.classList.add("nav-highlight");
+      el.addEventListener(
+        "animationend",
+        () => el.classList.remove("nav-highlight"),
+        { once: true },
+      );
+    }, 600);
   };
 
   return (
@@ -219,12 +322,23 @@ export default function App() {
           />
         </div>
 
-        <div className="container mx-auto px-4 py-12 md:py-24 relative z-10">
+        {!isDesktop && (
+          <div className="absolute inset-0 opacity-30 pointer-events-none">
+            <Suspense fallback={null}>
+              <HoloNavigator
+                tree={NAV_TREE}
+                interactive={false}
+              />
+            </Suspense>
+          </div>
+        )}
+
+        <div className="container mx-auto px-4 py-12 md:py-24 relative z-10 grid lg:grid-cols-2 gap-8 items-center">
           <motion.div
             variants={staggerContainer}
             initial="initial"
             animate="animate"
-            className="max-w-3xl mx-auto text-center md:text-left"
+            className="max-w-3xl mx-auto lg:mx-0 text-center md:text-left"
           >
             <motion.p
               variants={fadeInUp}
@@ -276,6 +390,22 @@ export default function App() {
               </Button>
             </motion.div>
           </motion.div>
+
+          {isDesktop && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1, delay: 0.3 }}
+              className="h-[560px] relative"
+            >
+              <Suspense fallback={null}>
+                <HoloNavigator
+                  tree={NAV_TREE}
+                  onSelectLeaf={goTo}
+                />
+              </Suspense>
+            </motion.div>
+          )}
         </div>
       </section>
 
@@ -321,7 +451,7 @@ export default function App() {
           </Card>
 
           {/* Skills */}
-          <Card>
+          <Card id="skills">
             <CardHeader>
               <CardTitle>Skills & Technologies</CardTitle>
             </CardHeader>
@@ -404,6 +534,7 @@ export default function App() {
             {experiences.map((exp, i) => (
               <motion.div
                 key={i}
+                id={`exp-${slug(exp.company)}`}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
@@ -474,6 +605,7 @@ export default function App() {
             {projects.map((p, i) => (
               <motion.div
                 key={p.name}
+                id={`project-${p.image}`}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
@@ -548,6 +680,7 @@ export default function App() {
             {apps.map((a, i) => (
               <motion.div
                 key={a.name}
+                id={`app-${a.image}`}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
@@ -602,7 +735,7 @@ export default function App() {
           <Card>
             <CardContent className="p-6 space-y-4">
               {educationWithCerts.map((edu, i) => (
-                <div key={i}>
+                <div key={i} id={`edu-${i}`}>
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <h3 className="font-semibold text-lg">{edu.title}</h3>
@@ -665,6 +798,7 @@ export default function App() {
               {contacts.map((c) => (
                 <motion.div
                   key={c.label}
+                  id={`contact-${slug(c.label)}`}
                   whileHover={{ x: 4 }}
                   transition={{ duration: 0.2 }}
                 >
