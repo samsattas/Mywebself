@@ -164,6 +164,7 @@ export const apps = [
   {
     name: "Teachly AI",
     short: "Teachly AI",
+    context: "AlleyCorp Sur",
     description:
       "Creator operating system with funnels, courses, and storefronts to build, launch, and scale a creator business from a single platform.",
     image: "teachly",
@@ -172,6 +173,7 @@ export const apps = [
   {
     name: "DigiSignCol",
     short: "DigiSignCol",
+    context: "Dissau",
     description:
       "Platform that turns verified academic achievements into professional identity and employability data for higher-education institutions in Colombia.",
     image: "digisigncol",

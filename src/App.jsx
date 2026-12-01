@@ -688,7 +688,7 @@ export default function App() {
                     <div>
                       <h3 className="font-semibold text-lg">{edu.title}</h3>
                       <p className="text-muted-foreground">
-                        {edu.institution} &mdash; {edu.location}
+                        {edu.institution} · {edu.location}
                       </p>
                       {edu.detail && (
                         <p className="text-sm text-muted-foreground mt-1">
@@ -711,7 +711,7 @@ export default function App() {
                           <div className="p-4 pr-10">
                             <DialogTitle>{edu.title}</DialogTitle>
                             <DialogDescription>
-                              {edu.institution} &mdash; {edu.detail}
+                              {edu.institution} · {edu.detail}
                             </DialogDescription>
                           </div>
                           <iframe
