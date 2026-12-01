@@ -1,15 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Mail,
   Github,
   Linkedin,
-  Phone,
   MapPin,
   Copy,
   Check,
-  ArrowDown,
-  ExternalLink,
   Eye,
   Sparkles,
 } from "lucide-react";
@@ -31,12 +28,13 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { staggerContainer, fadeInUp } from "@/lib/animations";
+import { cn } from "@/lib/utils";
 import {
   experiences,
   projects,
   apps,
-  technicalSkills,
-  aiTools,
+  summary,
+  skillGroups,
   softSkills,
   languages,
   interests,
@@ -61,19 +59,6 @@ const slug = (s) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
-
-function useMediaQuery(query) {
-  const [matches, setMatches] = useState(
-    () => window.matchMedia(query).matches,
-  );
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = (e) => setMatches(e.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
-}
 
 const projectImages = {
   "sql-visualizer": sqlVisualizerImg,
@@ -135,13 +120,6 @@ const contacts = [
     label: "Email",
   },
   {
-    icon: Phone,
-    text: "+57 302 341 1009",
-    link: "tel:+573023411009",
-    copyText: "+573023411009",
-    label: "Phone",
-  },
-  {
     icon: Linkedin,
     text: "LinkedIn",
     link: "https://www.linkedin.com/in/samuel-satizabal-397062239/",
@@ -193,7 +171,7 @@ const NAV_TREE = {
       label: "Products",
       children: apps.map((a) => ({
         id: `app-${a.image}`,
-        label: a.name.split(" — ")[0],
+        label: a.short,
         sub: a.context,
         target: `app-${a.image}`,
       })),
@@ -203,7 +181,7 @@ const NAV_TREE = {
       label: "Education",
       children: education.map((e, i) => ({
         id: `edu-${i}`,
-        label: e.institution.split(" — ")[0],
+        label: e.short,
         target: `edu-${i}`,
       })),
     },
@@ -223,7 +201,6 @@ const NAV_TREE = {
 
 export default function App() {
   const [copied, setCopied] = useState(null);
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const educationWithCerts = education.map((edu) =>
     edu.title.includes("React - The Complete Guide")
@@ -322,57 +299,60 @@ export default function App() {
           />
         </div>
 
-        {!isDesktop && (
-          <div className="absolute inset-0 opacity-30 pointer-events-none">
-            <Suspense fallback={null}>
-              <HoloNavigator
-                tree={NAV_TREE}
-                interactive={false}
-              />
-            </Suspense>
-          </div>
-        )}
-
-        <div className="container mx-auto px-4 py-12 md:py-24 relative z-10 grid lg:grid-cols-2 gap-8 items-center">
+        <div className="container mx-auto px-4 pt-8 pb-12 lg:py-0 relative z-10 grid lg:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-2 lg:gap-x-10">
           <motion.div
             variants={staggerContainer}
             initial="initial"
             animate="animate"
-            className="max-w-3xl mx-auto lg:mx-0 text-center md:text-left"
+            className="text-center lg:text-left lg:col-start-1 lg:row-start-1 lg:self-end"
           >
             <motion.p
               variants={fadeInUp}
-              className="text-primary font-medium mb-4"
+              className="text-primary font-medium mb-3"
             >
               Hi, I&apos;m Samuel
             </motion.p>
             <motion.h1
               variants={fadeInUp}
-              className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6"
+              className="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight lg:mb-6"
             >
               Fullstack <span className="text-primary">Developer</span>
             </motion.h1>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, delay: 0.3 }}
+            className="relative -mx-4 sm:mx-0 aspect-[5/6] max-h-[75svh] sm:aspect-auto sm:h-[65svh] sm:max-h-[720px] lg:max-h-none lg:h-[calc(100svh-3.5rem)] lg:min-h-[620px] lg:col-start-2 lg:row-start-1 lg:row-span-2"
+          >
+            <Suspense fallback={null}>
+              <HoloNavigator tree={NAV_TREE} onSelectLeaf={goTo} />
+            </Suspense>
+          </motion.div>
+
+          <motion.div
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+            className="text-center lg:text-left lg:col-start-1 lg:row-start-2 lg:self-start"
+          >
             <motion.p
               variants={fadeInUp}
-              className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mb-8"
+              className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8"
             >
-              Software Engineer from Cali, Colombia with 4+ years shipping
-              production web and mobile apps — React, Next.js, React Native,
-              TypeScript, NestJS, and C#/.NET — for startups and enterprise
-              clients alike. Currently building an AI-powered growth platform
-              at Zelity and a multi-provider booking platform at Diptravel.
+              Software Engineer from Cali, Colombia with 4+ years building and
+              shipping web, mobile, and backend products end to end with
+              TypeScript, React, Next.js, React Native, Node.js, and NestJS.
+              From database design and APIs to deployment, app store releases,
+              and AI-powered features.
             </motion.p>
             <motion.div
               variants={fadeInUp}
-              className="flex flex-wrap gap-4 justify-center md:justify-start"
+              className="flex flex-wrap gap-3 sm:gap-4 justify-center lg:justify-start"
             >
-              <Button
-                size="lg"
-                className="gap-2"
-                onClick={() => scrollTo("experience")}
-              >
+              <Button size="lg" onClick={() => scrollTo("experience")}>
                 View Experience
-                <ArrowDown className="h-4 w-4" />
               </Button>
               <Button
                 variant="outline"
@@ -390,22 +370,6 @@ export default function App() {
               </Button>
             </motion.div>
           </motion.div>
-
-          {isDesktop && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, delay: 0.3 }}
-              className="h-[560px] relative"
-            >
-              <Suspense fallback={null}>
-                <HoloNavigator
-                  tree={NAV_TREE}
-                  onSelectLeaf={goTo}
-                />
-              </Suspense>
-            </motion.div>
-          )}
         </div>
       </section>
 
@@ -434,17 +398,11 @@ export default function App() {
                 </div>
                 <Separator />
                 <p className="text-muted-foreground leading-relaxed">
-                  Software Engineer from ICESI University with experience
-                  building web and mobile applications across multiple
-                  industries. Skilled in{" "}
-                  <strong>
-                    React, Next.js, TypeScript, Angular, React Native, C#/.NET,
-                    NestJS, GraphQL, and SQL
-                  </strong>
-                  . I thrive in fast-paced environments, enjoy solving complex
-                  problems, and care deeply about writing clean, maintainable
-                  code. When I&apos;m not coding, you&apos;ll find me folding
-                  origami or brewing coffee.
+                  {summary}
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  When I&apos;m not coding, you&apos;ll find me folding origami
+                  or brewing specialty coffee.
                 </p>
               </div>
             </CardContent>
@@ -456,38 +414,30 @@ export default function App() {
               <CardTitle>Skills & Technologies</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="space-y-3">
-                <h3 className="text-lg font-semibold">Technical</h3>
-                <div className="flex flex-wrap gap-2">
-                  {technicalSkills.map((s) => (
-                    <Badge key={s} variant="secondary">
-                      {s}
-                    </Badge>
-                  ))}
+              {skillGroups.map((group) => (
+                <div key={group.title} className="space-y-3">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    {group.highlight && (
+                      <Sparkles className="h-4 w-4 text-primary" />
+                    )}
+                    {group.title}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map((s) => (
+                      <Badge
+                        key={s}
+                        variant="secondary"
+                        className={cn(
+                          group.highlight &&
+                            "bg-primary/10 text-primary hover:bg-primary/20",
+                        )}
+                      >
+                        {s}
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <Separator />
-              <div className="space-y-3">
-                <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  AI-Assisted Development
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Daily use of AI tooling to accelerate delivery and code
-                  quality.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {aiTools.map((s) => (
-                    <Badge
-                      key={s}
-                      variant="secondary"
-                      className="bg-primary/10 text-primary hover:bg-primary/20"
-                    >
-                      {s}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
+              ))}
               <Separator />
               <div className="grid md:grid-cols-3 gap-6">
                 <div className="space-y-3">
@@ -640,9 +590,8 @@ export default function App() {
                       ))}
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <Button size="sm" className="gap-1.5 flex-1" asChild>
+                      <Button size="sm" className="flex-1" asChild>
                         <a href={p.demo} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="h-3.5 w-3.5" />
                           Live demo
                         </a>
                       </Button>
@@ -714,9 +663,8 @@ export default function App() {
                     <p className="text-muted-foreground text-sm leading-relaxed flex-1">
                       {a.description}
                     </p>
-                    <Button size="sm" variant="outline" className="gap-1.5" asChild>
+                    <Button size="sm" variant="outline" asChild>
                       <a href={a.link} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="h-3.5 w-3.5" />
                         Visit
                       </a>
                     </Button>
